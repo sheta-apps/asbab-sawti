@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5c43">
+<title>أسباب النزول — شرح صوتي</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--green:#0f5c43;--green2:#17805d;--green3:#e8f3ee;--cream:#f6f4ec;--card:#fff;--ink:#1d2b25;--mut:#6d7d75;--line:#dfe6e1;--gold:#b8873b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:"Noto Naskh Arabic","Amiri","Scheherazade New",serif;font-size:18px;line-height:1.6}
+button{font-family:inherit}
+header{background:linear-gradient(160deg,var(--green),var(--green2));color:#fff;padding:16px 16px 12px;text-align:center;position:sticky;top:0;z-index:20;box-shadow:0 6px 18px -12px rgba(0,0,0,.5)}
+header h1{margin:0;font-size:23px;font-weight:700}
+header p{margin:3px 0 0;font-size:14px;opacity:.85}
+.wrap{max-width:760px;margin:0 auto;padding:12px}
+#q{width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:11px 14px;font-size:17px;font-family:inherit;color:var(--ink);margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.sur{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:11px 13px;display:flex;align-items:center;gap:9px;box-shadow:0 8px 20px -18px rgba(15,92,67,.6);cursor:pointer}
+.sur .num{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:var(--green3);color:var(--green);display:grid;place-items:center;font-size:15px;font-weight:700}
+.sur .t{min-width:0}
+.sur .t b{display:block;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sur .t small{color:var(--mut);font-size:13px}
+#reader{display:none}#reader.on{display:block}
+.rbar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--green);color:#fff;position:sticky;top:0;z-index:30}
+.rbar button,.rbar a{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:6px 11px;font-size:15px;text-decoration:none;font-family:inherit}
+.rbar .nm{flex:1;text-align:center;font-size:18px;font-weight:700}
+.pages{padding:10px 8px 184px}
+.pages img{display:block;width:100%;height:auto;margin:0 auto 10px;border-radius:10px;background:#fff;box-shadow:0 4px 14px -10px rgba(0,0,0,.4);min-height:60px}
+.pages.big{overflow-x:auto}.pages.big img{width:190%;max-width:none}
+.ph{color:var(--mut);text-align:center;padding:30px 0;font-size:16px}
+.player{position:fixed;inset-inline:0;bottom:0;z-index:40;background:rgba(255,255,255,.98);border-top:1px solid var(--line);padding:0 10px calc(11px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px -18px rgba(0,0,0,.5)}
+.seek{height:3px;background:var(--line);margin:0 -10px 4px;overflow:hidden}
+.seek i{display:block;height:100%;width:0;background:var(--gold)}
+.row1{display:flex;align-items:center;gap:10px;padding-top:4px}
+.play{width:46px;height:46px;flex:0 0 46px;border-radius:50%;border:0;background:var(--green);color:#fff;font-size:18px;display:grid;place-items:center}
+.who{flex:1;min-width:0}.who b{display:block;font-size:15px;font-weight:700;color:var(--green)}.who span{font-size:13px;color:var(--mut)}
+.parts{display:flex;gap:6px;overflow-x:auto;margin-top:5px;padding-bottom:4px;scrollbar-width:none}
+.parts::-webkit-scrollbar{display:none}
+.part{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:4px 11px;font-size:15px;line-height:1.5}
+.part.on{background:var(--green);color:#fff;border-color:var(--green)}
+</style>
+</head>
+<body>
+<header id="hd"><h1>أسباب النزول</h1><p>ملخص كل سورة + شرحها الصوتي</p></header>
+<div class="wrap" id="home">
+  <input id="q" type="search" placeholder="دوّر على سورة" autocomplete="off">
+  <div class="grid" id="grid"></div>
+</div>
+<div id="reader">
+  <div class="rbar">
+    <button id="back">رجوع</button>
+    <div class="nm" id="rname"></div>
+    <a id="pdf" href="#" target="_blank" rel="noopener">PDF</a>
+    <button id="zoom">تكبير</button>
+  </div>
+  <div class="pages" id="pages"></div>
+</div>
+<div class="player" id="player" style="display:none">
+  <div class="seek"><i id="bar"></i></div>
+  <div class="row1">
+    <button class="play" id="play">▶</button>
+    <div class="who"><b id="pname"></b><span id="ptime">٠:٠٠</span></div>
+  </div>
+  <div class="parts" id="parts"></div>
+</div>
+<audio id="au" preload="none"></audio>
+<script>
+const D=[{"n":2,"name":"البقرة","p":23,"k":10},{"n":3,"name":"ال عمران","p":10,"k":11},{"n":4,"name":"النساء","p":12,"k":12},{"n":5,"name":"المائـدة","p":7,"k":8},{"n":6,"name":"الأنعام","p":5,"k":4},{"n":7,"name":"الأعراف","p":3,"k":1},{"n":8,"name":"الأنفال","p":5,"k":10},{"n":9,"name":"التوبة","p":7,"k":15},{"n":10,"name":"يونس","p":3,"k":1},{"n":11,"name":"هود","p":3,"k":1},{"n":12,"name":"يوسف","p":3,"k":1},{"n":13,"name":"الرعد","p":3,"k":1},{"n":14,"name":"إبراهيم","p":3,"k":1},{"n":15,"name":"الحجر","p":4,"k":1},{"n":16,"name":"النحل","p":5,"k":2},{"n":17,"name":"الإسراء","p":6,"k":4},{"n":18,"name":"الكهف","p":4,"k":2},{"n":19,"name":"مريم","p":3,"k":1},{"n":20,"name":"طه","p":3,"k":1},{"n":21,"name":"الأنبياء","p":3,"k":1},{"n":22,"name":"الحج","p":4,"k":2},{"n":23,"name":"المؤمنون","p":4,"k":1},{"n":24,"name":"النور","p":8,"k":5},{"n":25,"name":"الفرقان","p":4,"k":1},{"n":26,"name":"الشعراء","p":3,"k":1},{"n":28,"name":"القصص","p":4,"k":1},{"n":29,"name":"العنكبوت","p":4,"k":1},{"n":30,"name":"الروم","p":3,"k":1},{"n":31,"name":"لقمان","p":3,"k":1},{"n":32,"name":"السجدة","p":3,"k":1},{"n":33,"name":"الأحزاب","p":9,"k":8},{"n":34,"name":"سبإ","p":3,"k":1},{"n":35,"name":"فاطر","p":3,"k":1},{"n":36,"name":"يس","p":3,"k":1},{"n":37,"name":"الصافات","p":3,"k":1},{"n":38,"name":"ص","p":3,"k":1},{"n":39,"name":"الزمر","p":4,"k":2},{"n":40,"name":"غافر","p":3,"k":1},{"n":41,"name":"فصلت","p":3,"k":1},{"n":42,"name":"الشورى","p":3,"k":1},{"n":43,"name":"الزخرف","p":3,"k":1},{"n":44,"name":"الدخان","p":3,"k":1},{"n":45,"name":"الجاثية","p":3,"k":1},{"n":46,"name":"الأحقاف","p":4,"k":2},{"n":47,"name":"محمد","p":3,"k":1},{"n":48,"name":"الفتح","p":3,"k":2},{"n":49,"name":"الحجرات","p":6,"k":4},{"n":50,"name":"ق","p":3,"k":1},{"n":51,"name":"الذاريات","p":3,"k":1},{"n":52,"name":"الطور","p":3,"k":1},{"n":53,"name":"النجم","p":3,"k":1},{"n":54,"name":"القمر","p":3,"k":1},{"n":55,"name":"الرحمن","p":3,"k":1},{"n":56,"name":"الواقعة","p":3,"k":2},{"n":57,"name":"الحديد","p":4,"k":2},{"n":58,"name":"المجادلة","p":4,"k":3},{"n":59,"name":"الحشر","p":4,"k":2},{"n":60,"name":"الممتحنة","p":4,"k":2},{"n":61,"name":"الصف","p":3,"k":2},{"n":62,"name":"الجمعة","p":3,"k":1},{"n":63,"name":"المنافقون","p":3,"k":1},{"n":64,"name":"التغابن","p":3,"k":1},{"n":65,"name":"الطلاق","p":4,"k":2},{"n":66,"name":"التحريم","p":4,"k":2},{"n":68,"name":"القلم","p":3,"k":1},{"n":69,"name":"الحاقة","p":3,"k":1},{"n":70,"name":"المعارج","p":3,"k":1},{"n":72,"name":"الجن","p":4,"k":4},{"n":73,"name":"المزمل","p":3,"k":1},{"n":74,"name":"المدثر","p":4,"k":2},{"n":75,"name":"القيامة","p":3,"k":1},{"n":76,"name":"الإنسان","p":3,"k":1},{"n":77,"name":"المرسلات","p":3,"k":1},{"n":78,"name":"النبإ","p":3,"k":1},{"n":79,"name":"النازعات","p":3,"k":1},{"n":80,"name":"عبس","p":3,"k":1},{"n":81,"name":"التكوير","p":3,"k":1},{"n":82,"name":"الانفطار","p":3,"k":1},{"n":83,"name":"المطففين","p":3,"k":1},{"n":86,"name":"الطارق","p":3,"k":1},{"n":87,"name":"الأعلى","p":3,"k":1},{"n":88,"name":"الغاشية","p":3,"k":1},{"n":89,"name":"الفجر","p":3,"k":1},{"n":92,"name":"الليل","p":3,"k":2},{"n":93,"name":"الضحى","p":4,"k":2},{"n":94,"name":"الشرح","p":3,"k":1},{"n":95,"name":"التين","p":3,"k":1},{"n":96,"name":"العلق","p":3,"k":1},{"n":97,"name":"القدر","p":3,"k":1},{"n":99,"name":"الزلزلة","p":3,"k":1},{"n":100,"name":"العاديات","p":3,"k":1},{"n":102,"name":"التكاثر","p":3,"k":1},{"n":104,"name":"الهمزة","p":3,"k":1},{"n":106,"name":"قريش","p":3,"k":1},{"n":107,"name":"الماعون","p":3,"k":1},{"n":108,"name":"الكوثر","p":3,"k":1},{"n":109,"name":"الكافرون","p":3,"k":1},{"n":110,"name":"النصر","p":3,"k":1},{"n":111,"name":"المسد","p":3,"k":1},{"n":112,"name":"الإخلاص","p":3,"k":1},{"n":113,"name":"الفلق","p":3,"k":1},{"n":114,"name":"الناس","p":3,"k":1}];
+const IMG='https://sheta-maktaba.surge.sh/app/ext/asum/';
+const PDF='https://sheta-maktaba.surge.sh/app/ext/pdf/asum-';
+const AU=['https://sheta-maktaba-audio3.surge.sh/ext/aud/sh','https://sheta-maktaba-audio.surge.sh/ext/aud/sh'];
+const ar=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const code=n=>'s'+String(n).padStart(3,'0');
+const au=document.getElementById('au');
+let cur=null,part=0,base=0;
+
+const grid=document.getElementById('grid');
+function draw(filter){
+  grid.innerHTML='';
+  const f=(filter||'').trim();
+  D.filter(s=>!f||s.name.includes(f)).forEach(s=>{
+    const el=document.createElement('div'); el.className='sur';
+    el.innerHTML='<div class="num">'+ar(s.n)+'</div><div class="t"><b>'+s.name+'</b><small>'+ar(s.p)+' صفحة · '+ar(s.k)+' صوتي</small></div>';
+    el.onclick=()=>open(s);
+    grid.appendChild(el);
+  });
+}
+draw('');
+document.getElementById('q').oninput=e=>draw(e.target.value);
+
+function open(s){
+  cur=s; part=0;
+  document.getElementById('hd').style.display='none';
+  document.getElementById('home').style.display='none';
+  document.getElementById('reader').classList.add('on');
+  document.getElementById('rname').textContent='سورة '+s.name;
+  document.getElementById('pdf').href=PDF+code(s.n)+'.pdf';
+  const box=document.getElementById('pages'); box.innerHTML=''; box.classList.remove('big');
+  box.insertAdjacentHTML('beforeend','<div class="ph" id="ph">بيتحمّل…</div>');
+  for(let i=1;i<=s.p;i++){
+    const im=document.createElement('img');
+    im.loading=i<3?'eager':'lazy';
+    im.src=IMG+code(s.n)+'/p-'+String(i).padStart(2,'0')+'.webp';
+    im.onload=()=>{const p=document.getElementById('ph'); if(p) p.remove();};
+    box.appendChild(im);
+  }
+  buildParts();
+  document.getElementById('player').style.display='block';
+  setPart(Math.min(+(localStorage.getItem('asb:'+s.n)||0), s.k-1), false);
+  window.scrollTo(0,0);
+}
+document.getElementById('back').onclick=()=>{
+  au.pause();
+  document.getElementById('reader').classList.remove('on');
+  document.getElementById('home').style.display='block';
+  document.getElementById('hd').style.display='block';
+  document.getElementById('player').style.display='none';
+  window.scrollTo(0,0);
+};
+document.getElementById('zoom').onclick=()=>document.getElementById('pages').classList.toggle('big');
+
+function buildParts(){
+  const b=document.getElementById('parts'); b.innerHTML='';
+  for(let i=0;i<cur.k;i++){
+    const el=document.createElement('button');
+    el.className='part'+(i===part?' on':''); el.textContent=ar(i+1);
+    el.onclick=()=>setPart(i,true);
+    b.appendChild(el);
+  }
+}
+const src=()=>AU[base]+'/'+code(cur.n)+'/'+String(part+1).padStart(2,'0')+'.mp3';
+function mmss(s){s=Math.max(0,Math.floor(s||0));return ar(Math.floor(s/60))+':'+ar(String(s%60).padStart(2,'0'));}
+function setPart(i,play){
+  part=i; base=0;
+  localStorage.setItem('asb:'+cur.n,i);
+  document.getElementById('pname').textContent='الجزء '+ar(i+1)+' من '+ar(cur.k);
+  document.getElementById('ptime').textContent='٠:٠٠';
+  document.getElementById('bar').style.width='0%';
+  [...document.getElementById('parts').children].forEach((b,k)=>b.classList.toggle('on',k===i));
+  au.src=src();
+  if(play) au.play().catch(()=>{});
+  document.getElementById('play').textContent=play?'❚❚':'▶';
+}
+au.addEventListener('error',()=>{
+  if(base<AU.length-1){base++;au.src=src();au.play().catch(()=>{});}
+  else document.getElementById('ptime').textContent='مفيش نت — جرّب تاني';
+});
+au.addEventListener('timeupdate',()=>{
+  if(!cur)return;
+  const d=au.duration||1;
+  document.getElementById('bar').style.width=Math.min(100,au.currentTime/d*100)+'%';
+  document.getElementById('ptime').textContent=mmss(au.currentTime)+' / '+mmss(d);
+});
+au.addEventListener('ended',()=>{
+  if(cur&&part<cur.k-1) setPart(part+1,true);
+  else document.getElementById('play').textContent='▶';
+});
+document.getElementById('play').onclick=()=>{
+  if(au.paused){if(!au.src)setPart(part,false);au.play().catch(()=>{});document.getElementById('play').textContent='❚❚';}
+  else{au.pause();document.getElementById('play').textContent='▶';}
+};
+const mm=location.hash.match(/^#s(\d+)$/);if(mm){const t=D.find(x=>x.n==+mm[1]);if(t)open(t);}
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
