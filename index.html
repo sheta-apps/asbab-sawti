@@ -64,7 +64,6 @@ header p{margin:3px 0 0;font-size:14px;opacity:.85}
     <button class="play" id="play">▶</button>
     <div class="who"><b id="pname"></b><span id="ptime">٠:٠٠</span></div>
   </div>
-  <div class="parts" id="parts"></div>
 </div>
 <audio id="au" preload="none"></audio>
 <script>
@@ -75,7 +74,7 @@ const AU=['https://sheta-maktaba-audio3.surge.sh/ext/aud/sh','https://sheta-makt
 const ar=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const code=n=>'s'+String(n).padStart(3,'0');
 const au=document.getElementById('au');
-let cur=null,part=0,base=0;
+let cur=null,part=0,base=0,acc=0;
 
 const grid=document.getElementById('grid');
 function draw(filter){
@@ -107,7 +106,6 @@ function open(s){
     im.onload=()=>{const p=document.getElementById('ph'); if(p) p.remove();};
     box.appendChild(im);
   }
-  buildParts();
   document.getElementById('player').style.display='block';
   setPart(Math.min(+(localStorage.getItem('asb:'+s.n)||0), s.k-1), false);
   window.scrollTo(0,0);
@@ -122,24 +120,13 @@ document.getElementById('back').onclick=()=>{
 };
 document.getElementById('zoom').onclick=()=>document.getElementById('pages').classList.toggle('big');
 
-function buildParts(){
-  const b=document.getElementById('parts'); b.innerHTML='';
-  for(let i=0;i<cur.k;i++){
-    const el=document.createElement('button');
-    el.className='part'+(i===part?' on':''); el.textContent=ar(i+1);
-    el.onclick=()=>setPart(i,true);
-    b.appendChild(el);
-  }
-}
 const src=()=>AU[base]+'/'+code(cur.n)+'/'+String(part+1).padStart(2,'0')+'.mp3';
 function mmss(s){s=Math.max(0,Math.floor(s||0));return ar(Math.floor(s/60))+':'+ar(String(s%60).padStart(2,'0'));}
 function setPart(i,play){
-  part=i; base=0;
-  localStorage.setItem('asb:'+cur.n,i);
-  document.getElementById('pname').textContent='الجزء '+ar(i+1)+' من '+ar(cur.k);
+  part=i; base=0; acc=0;
+  document.getElementById('pname').textContent='الشرح الصوتي';
   document.getElementById('ptime').textContent='٠:٠٠';
   document.getElementById('bar').style.width='0%';
-  [...document.getElementById('parts').children].forEach((b,k)=>b.classList.toggle('on',k===i));
   au.src=src();
   if(play) au.play().catch(()=>{});
   document.getElementById('play').textContent=play?'❚❚':'▶';
@@ -151,11 +138,11 @@ au.addEventListener('error',()=>{
 au.addEventListener('timeupdate',()=>{
   if(!cur)return;
   const d=au.duration||1;
-  document.getElementById('bar').style.width=Math.min(100,au.currentTime/d*100)+'%';
-  document.getElementById('ptime').textContent=mmss(au.currentTime)+' / '+mmss(d);
+  document.getElementById('bar').style.width=Math.min(100,(au.currentTime/d)*100)+'%';
+  document.getElementById('ptime').textContent=mmss(acc+au.currentTime)+(cur.k>1?' · جزء '+ar(part+1)+' من '+ar(cur.k):'');
 });
 au.addEventListener('ended',()=>{
-  if(cur&&part<cur.k-1) setPart(part+1,true);
+  if(cur&&part<cur.k-1){acc+=(au.duration||0);const a=acc;setPart(part+1,true);acc=a;}
   else document.getElementById('play').textContent='▶';
 });
 document.getElementById('play').onclick=()=>{
